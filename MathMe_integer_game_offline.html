@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Math Me — Integer Operations (By Norlie L. Cañete)</title>
+  <meta name="author" content="Norlie L. Cañete" />
+  <style>
+    :root{
+      --bg1: #667eea;
+      --bg2: #764ba2;
+      --card: #ffffff;
+      --muted: #666;
+      --accent: #ff9800;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0;
+      min-height:100vh;
+      background: linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      color:#123;
+    }
+    .wrap{width:100%;max-width:760px;}
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 12px 36px rgba(0,0,0,0.18);
+      overflow:hidden;
+    }
+    /* Title / Intro screen */
+    .intro{
+      padding:36px;
+      text-align:center;
+    }
+    .title{
+      font-size:38px;
+      color:var(--bg1);
+      margin-bottom:6px;
+      font-weight:800;
+    }
+    .subtitle{
+      color:#222;
+      font-size:16px;
+      margin-bottom:14px;
+    }
+    .description{
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.5;
+      max-width:680px;
+      margin:0 auto 20px;
+    }
+    .start-btn{
+      background:var(--bg1);
+      color:#fff;
+      border:none;
+      padding:14px 26px;
+      border-radius:10px;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(102,126,234,0.28);
+    }
+    .start-btn:active{transform:translateY(1px)}
+    .byline{margin-top:14px; color:var(--muted); font-size:13px;}
+    /* Game area hidden initially */
+    .game{
+      display:none;
+      padding:22px;
+    }
+    .header{ text-align:center; margin-bottom:16px;}
+    .header h1{color:var(--bg1); font-size:22px; margin-bottom:6px;}
+    .byline-small{color:var(--bg1); font-weight:700; margin-bottom:6px;}
+    .dev-credit{color:#444; font-size:13px; margin-bottom:10px;}
+    .operation-selector{display:flex; gap:10px; justify-content:center; margin-bottom:18px;}
+    .op-btn{padding:10px 18px; border:2px solid var(--bg1); background:#fff; color:var(--bg1); border-radius:8px; cursor:pointer; font-weight:700;}
+    .op-btn.active{background:var(--bg1); color:#fff;}
+    .question-box{background:#f0f4ff; border-left:5px solid var(--bg1); padding:20px; border-radius:8px; text-align:center; margin-bottom:14px;}
+    .operation-display{font-size:28px; font-weight:800; color:#222;}
+    .operation-symbol{color:var(--bg2); margin:0 10px;}
+    .input-section{margin-bottom:12px;}
+    input[type=number]{width:100%; padding:12px; border-radius:8px; border:1px solid #ddd; font-size:16px;}
+    .button-row{display:flex; gap:10px; margin-top:10px;}
+    .btn{flex:1;padding:12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .btn.submit{background:var(--bg1); color:#fff}
+    .btn.skip{background:var(--accent); color:#fff}
+    .feedback{min-height:44px; margin-top:12px; padding:10px; border-radius:8px; font-weight:700; text-align:center; display:flex; align-items:center; justify-content:center;}
+    .feedback.correct{background:#d4edda; color:#155724; border:2px solid #28a745}
+    .feedback.incorrect{background:#f8d7da; color:#721c24; border:2px solid #f5c6cb}
+    .feedback.hidden{display:none}
+    .progress{margin-bottom:12px}
+    .progress-text{color:var(--muted); font-size:13px; margin-bottom:6px}
+    .progress-bar{height:8px;background:#eee;border-radius:6px;overflow:hidden}
+    .progress-fill{height:100%; background:linear-gradient(90deg,var(--bg1) 0%,var(--bg2) 100%); width:0%}
+    .results{display:none; padding:22px; text-align:center}
+    .score-big{font-size:48px; font-weight:900; color:var(--bg1)}
+    .footer-note{padding:14px; background:#fafafa; border-top:1px solid #eee; font-size:13px; color:#444; text-align:center}
+    @media (max-width:560px){
+      .title{font-size:30px}
+      .operation-display{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <!-- Intro Screen -->
+      <div class="intro" id="introScreen">
+        <div class="title">Math Me</div>
+        <div class="subtitle">by Sir Norlie L. Cañete</div>
+        <div class="description">
+          This interactive game helps learners master the operations of integers through fun and engaging exercises in both addition and subtraction.
+          Ideal for practice, review, or enrichment in Mathematics 10.
+        </div>
+        <button class="start-btn" id="startGameBtn">Start Game</button>
+        <div class="byline">No sound. Designed for quiet classroom use.</div>
+      </div>
+
+      <!-- Game Screen -->
+      <div class="game" id="gameScreen" aria-hidden="true">
+        <div class="header">
+          <h1>Integer Operations Quiz</h1>
+          <div class="byline-small">By Sir Norlie L. Cañete</div>
+          <div class="dev-credit"><strong>Game developed by: NORLIE L. CAÑETE</strong></div>
+        </div>
+
+        <div class="operation-selector" role="tablist" aria-label="Choose operation">
+          <button class="op-btn active" id="opSub" data-op="subtraction">Subtraction</button>
+          <button class="op-btn" id="opAdd" data-op="addition">Addition</button>
+        </div>
+
+        <div class="content-area">
+          <div class="progress">
+            <div class="progress-text">Question <span id="currentQuestion">1</span> of 5</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+          </div>
+
+          <div class="question-box" role="region" aria-live="polite">
+            <div class="question-number">Question <span id="questionNum">1</span>/5</div>
+            <div class="operation-display"><span id="num1">-7</span><span class="operation-symbol" id="opSymbol">−</span><span id="num2">-4</span></div>
+          </div>
+
+          <div id="feedback" class="feedback hidden" aria-live="assertive"></div>
+
+          <div class="input-section">
+            <label for="answerInput">Your Answer:</label>
+            <input id="answerInput" type="number" inputmode="numeric" />
+          </div>
+
+          <div class="button-row">
+            <button class="btn skip" id="skipBtn">Skip</button>
+            <button class="btn submit" id="submitBtn">Submit</button>
+          </div>
+        </div>
+
+        <div class="results" id="resultsPane" aria-hidden="true">
+          <div style="padding:8px 0 18px">
+            <div style="font-size:18px; color:var(--muted)">Quiz Complete</div>
+            <div class="score-big" id="finalScore">5 / 5</div>
+            <div style="font-size:16px; color:var(--muted)" id="scorePercent">100%</div>
+            <div style="margin-top:12px; color:var(--muted)" id="scoreMessage">Perfect score! Excellent work!</div>
+          </div>
+          <button class="start-btn" id="tryAgain">Try Again</button>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Made for classroom use. <strong>Game developed by NORLIE L. CAÑETE</strong>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Questions (same sets)
+  const subtractionQuestions = [
+    { num1: -7, num2: -4, correct: -3 },
+    { num1: 12, num2: -14, correct: 26 },
+    { num1: -24, num2: 11, correct: -35 },
+    { num1: 9, num2: -19, correct: 28 },
+    { num1: 21, num2: 5, correct: 16 }
+  ];
+  const additionQuestions = [
+    { num1: -7, num2: -4, correct: -11 },
+    { num1: 12, num2: -14, correct: -2 },
+    { num1: -24, num2: 11, correct: -13 },
+    { num1: 9, num2: -19, correct: -10 },
+    { num1: 21, num2: 5, correct: 26 }
+  ];
+
+  // State
+  let currentOp = 'subtraction';
+  let questions = subtractionQuestions;
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  // Elements
+  const intro = document.getElementById('introScreen');
+  const startBtn = document.getElementById('startGameBtn');
+  const game = document.getElementById('gameScreen');
+  const opSub = document.getElementById('opSub');
+  const opAdd = document.getElementById('opAdd');
+  const num1El = document.getElementById('num1');
+  const num2El = document.getElementById('num2');
+  const opSymbol = document.getElementById('opSymbol');
+  const qNum = document.getElementById('questionNum');
+  const curQ = document.getElementById('currentQuestion');
+  const progressFill = document.getElementById('progressFill');
+  const feedback = document.getElementById('feedback');
+  const answerInput = document.getElementById('answerInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const skipBtn = document.getElementById('skipBtn');
+  const resultsPane = document.getElementById('resultsPane');
+  const finalScore = document.getElementById('finalScore');
+  const scorePercent = document.getElementById('scorePercent');
+  const scoreMessage = document.getElementById('scoreMessage');
+  const tryAgain = document.getElementById('tryAgain');
+
+  // Intro start
+  startBtn.addEventListener('click', () => {
+    intro.style.display = 'none';
+    game.style.display = 'block';
+    game.setAttribute('aria-hidden','false');
+    startQuiz();
+  });
+
+  // Operation selection
+  function setOp(op){
+    currentOp = op;
+    questions = op === 'subtraction' ? subtractionQuestions : additionQuestions;
+    opSub.classList.toggle('active', op === 'subtraction');
+    opAdd.classList.toggle('active', op === 'addition');
+    restart();
+  }
+  opSub.addEventListener('click', () => setOp('subtraction'));
+  opAdd.addEventListener('click', () => setOp('addition'));
+
+  // Start / restart / display
+  function startQuiz(){
+    currentIndex = 0; score = 0; answered = false;
+    resultsPane.style.display = 'none';
+    document.getElementById('resultsPane').setAttribute('aria-hidden','true');
+    document.getElementById('gameScreen').scrollIntoView({behavior:'smooth'});
+    displayCurrent();
+  }
+
+  function restart(){
+    startQuiz();
+  }
+
+  function displayCurrent(){
+    const q = questions[currentIndex];
+    num1El.textContent = formatNum(q.num1);
+    num2El.textContent = formatNum(q.num2);
+    opSymbol.textContent = currentOp === 'subtraction' ? '−' : '+';
+    qNum.textContent = currentIndex + 1;
+    curQ.textContent = currentIndex + 1;
+    progressFill.style.width = (((currentIndex+1)/questions.length)*100) + '%';
+    // reset state for input
+    answered = false;
+    answerInput.disabled = false;
+    answerInput.value = '';
+    answerInput.focus();
+    feedback.className = 'feedback hidden';
+    submitBtn.textContent = 'Submit';
+  }
+
+  function formatNum(n){ return n < 0 ? `(${n})` : n; }
+
+  // Submit / check
+  submitBtn.addEventListener('click', () => {
+    if(answered){
+      goNext();
+      return;
+    }
+    const raw = answerInput.value.trim();
+    if(raw === ''){
+      alert('Please enter an answer.');
+      answerInput.focus();
+      return;
+    }
+    const num = Number(raw);
+    if(Number.isNaN(num)){
+      alert('Please enter a valid number.');
+      answerInput.focus();
+      return;
+    }
+    const correct = questions[currentIndex].correct;
+    if(num === correct){
+      feedback.className = 'feedback correct';
+      feedback.textContent = 'Correct! Well done!';
+      score++;
+    } else {
+      feedback.className = 'feedback incorrect';
+      feedback.textContent = `Incorrect. The correct answer is ${correct}`;
+    }
+    answered = true;
+    answerInput.disabled = true;
+    submitBtn.textContent = 'Next';
+  });
+
+  skipBtn.addEventListener('click', goNext);
+
+  function goNext(){
+    currentIndex++;
+    if(currentIndex >= questions.length){
+      // show results
+      showResults();
+    } else {
+      displayCurrent();
+    }
+  }
+
+  function showResults(){
+    document.getElementById('gameScreen').style.display = 'none';
+    resultsPane.style.display = 'block';
+    resultsPane.setAttribute('aria-hidden','false');
+    finalScore.textContent = score + ' / ' + questions.length;
+    const pct = Math.round((score/questions.length)*100);
+    scorePercent.textContent = pct + '%';
+    let msg = '';
+    if(pct === 100) msg = 'Perfect score! Excellent work!';
+    else if(pct >= 80) msg = 'Great job! Almost perfect!';
+    else if(pct >= 60) msg = 'Good effort! Review and try again.';
+    else msg = "Keep practicing — you’ll get better!";
+    scoreMessage.textContent = msg;
+  }
+
+  tryAgain.addEventListener('click', () => {
+    // return to intro so teacher can re-start or change operation
+    resultsPane.style.display = 'none';
+    intro.style.display = 'block';
+    game.style.display = 'none';
+    document.getElementById('introScreen').scrollIntoView({behavior:'smooth'});
+  });
+
+  // Helper to restart when changing op
+  function restart(){
+    currentIndex = 0; score = 0; answered=false;
+    displayCurrent();
+  }
+
+  // Initialize focus-safe
+  window.addEventListener('load', () => {
+    // nothing to do until user clicks Start
+  });
+})();
+</script>
+</body>
+</html>
